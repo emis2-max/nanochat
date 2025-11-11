@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Material de Estudio - Lesiones por Arma Blanca</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-button {
+            padding: 15px 30px;
+            background: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+        
+        .tab-button.active {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .content-section {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Flashcards */
+        .flashcard-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .flashcard {
+            perspective: 1000px;
+            height: 250px;
+            cursor: pointer;
+        }
+        
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .flashcard-front {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .flashcard-back {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            transform: rotateY(180deg);
+            font-size: 15px;
+        }
+        
+        /* Examen */
+        .question {
+            background: #f5f5f5;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .question h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .options {
+            margin-left: 20px;
+        }
+        
+        .option {
+            margin: 10px 0;
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .option:hover {
+            background: #e0e0e0;
+        }
+        
+        .answer {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .show-answer-btn {
+            margin-top: 10px;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .show-answer-btn:hover {
+            background: #5568d3;
+        }
+        
+        /* Explicación Simple */
+        .simple-explanation {
+            line-height: 1.8;
+        }
+        
+        .simple-explanation h2 {
+            color: #667eea;
+            margin: 25px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .simple-explanation h3 {
+            color: #764ba2;
+            margin: 20px 0 10px 0;
+        }
+        
+        .simple-explanation p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        
+        .emoji {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        
+        /* Resumen */
+        .summary-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .summary-box h2 {
+            margin-bottom: 15px;
+        }
+        
+        .summary-box ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+        
+        .key-points {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .key-point {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .key-point h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Lesiones por Arma Blanca - Material de Estudio</h1>
+        
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('flashcards')">🎴 Flashcards</button>
+            <button class="tab-button" onclick="showTab('examen')">📝 Modelo de Examen</button>
+            <button class="tab-button" onclick="showTab('explicacion')">💡 Explicación Simple</button>
+            <button class="tab-button" onclick="showTab('resumen')">📋 Resumen</button>
+        </div>
+        
+        <!-- FLASHCARDS -->
+        <div id="flashcards" class="content-section active">
+            <h2 style="color: #667eea; margin-bottom: 20px;">🎴 Flashcards - Haz clic para voltear</h2>
+            <div class="flashcard-container">
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">¿Qué es una lesión por arma blanca?</div>
+                        <div class="flashcard-back">Lesiones producidas por objetos con uno o más bordes con filo (incisión) o con punta (punción). Tienen empuñadura y hoja metálica.</div>
+                    </div>
+                </div>
+                
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">¿Cuáles son los 4 tipos principales de lesiones?</div>
+                        <div class="flashcard-back">1) Cortantes/Incisas 2) Contuso-cortantes 3) Punzo-cortantes 4) Punzadas/Punzantes</div>
+                    </div>
+                </div>
+                
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">¿Qué es una lesión cortante o incisa?</div>
+                        <div class="flashcard-back">El típico "tajo". Acción del filo. Más longitud que profundidad. Bordes regulares y netos. Producida por cuchillo, bisturí, hoja de afeitar.</div>
+                    </div>
+                </div>
+                
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">¿Qué es la "cola de ratón de Lacassagne"?</div>
+                        <div class="flashcard-back">Es la coleta de salida en lesiones cortantes. Permite determinar la dirección de la mano que empuñó el arma y la posición víctima-victimario.</div>
+                    </div>
+                </div>
+                
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">¿Qué son las Leyes de Filhos-Langer?</div>
+                        <div class="flashcard-back">Líneas en la piel del tejido conjuntivo elástico. Si se cortan transversalmente, los bordes se retraen y separan. Si se cortan paralelas, los bordes se mantienen unidos.</div>
+                    </div>
+                </div>
+                
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">¿Qué es una lesión contuso-cortante?</div>
+                        <div class="flashcard-back">El típico "hachazo". Prevalece elemento contusivo sobre corte. Aspecto irregular, equimosis perilesional. Producida por hacha, machete, cuchillo pesado.</div>
+                    </div>
+                </div>
+                
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">¿Qué es una lesión punzo-cortante?</div>
+                        <div class="flashcard-back">La típica "puñalada". Combinación de sección y punción. Tiene coleta de entrada y salida. Puede presentar "cola de golondrina" si hay rotación de muñeca.</div>
+                    </div>
+                </div>
+                
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">¿Qué es la "cola de golondrina"?</div>
+                        <div class="flashcard-back">Pequeño corte sobre un labio de la herida punzo-cortante, angulado con el corte principal. Se produce por rotación pronunciada de la muñeca.</div>
+                    </div>
+                </div>
+                
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">¿Qué es el Signo del Acordeón de Lacassagne?</div>
+                        <div class="flashcard-back">Cuando el puñal se introduce con fuerza en abdomen, la pared se deprime y vuelve a su posición. La herida interna es mayor que la longitud del arma. NO se ve en tórax.</div>
+                    </div>
+                </div>
+                
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">¿Qué es una lesión punzada?</div>
+                        <div class="flashcard-back">Elemento puntiforme. Más profunda que superficial. Tiene enjugamiento y halo equimótico. Trayecto rectilíneo. Producida por agujas, estilete, destornillador.</div>
+                    </div>
+                </div>
+                
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">¿Qué determina el perito en heridas de arma blanca?</div>
+                        <div class="flashcard-back">1) Tipo de arma 2) Longitud y ancho de hoja 3) Tiempo de sobrevida 4) Tipo de lesión 5) Orden de heridas 6) Etiología (accidental, suicida, homicida)</div>
+                    </div>
+                </div>
+                
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">Diferencia entre armas convencionales y no convencionales</div>
+                        <div class="flashcard-back">Convencionales: lanza, daga, bayoneta, sable, espada, estilete. No convencionales: cuchillos, navajas, hojas de afeitar, cuellos de botella fracturados.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MODELO DE EXAMEN -->
+        <div id="examen" class="content-section">
+            <h2 style="color: #667eea; margin-bottom: 20px;">📝 Modelo de Examen</h2>
+            
+            <div class="question">
+                <h3>1. ¿Cuál es la característica principal de una lesión cortante o incisa?</h3>
+                <div class="options">
+                    <div class="option">a) Mayor profundidad que longitud</div>
+                    <div class="option">b) Mayor longitud que profundidad</div>
+                    <div class="option">c) Bordes irregulares con puentes tisulares</div>
+                    <div class="option">d) Presencia de equimosis marcada</div>
+                </div>
+                <button class="show-answer-btn" onclick="toggleAnswer(this)">Ver Respuesta</button>
+                <div class="answer">✅ Respuesta correcta: b) Mayor longitud que profundidad. Las lesiones incisas son el típico "tajo" producido por la acción del filo, con bordes regulares y netos.</div>
+            </div>
+            
+            <div class="question">
+                <h3>2. El "Signo del Acordeón de Lacassagne" se observa en:</h3>
+                <div class="options">
+                    <div class="option">a) Lesiones cortantes superficiales</div>
+                    <div class="option">b) Heridas punzantes en tórax</div>
+                    <div class="option">c) Heridas punzo-cortantes en abdomen</div>
+                    <div class="option">d) Lesiones contuso-cortantes en extremidades</div>
+                </div>
+                <button class="show-answer-btn" onclick="toggleAnswer(this)">Ver Respuesta</button>
+                <div class="answer">✅ Respuesta correcta: c) Heridas punzo-cortantes en abdomen. Ocurre cuando el puñal se introduce con fuerza y la pared abdominal se deprime y vuelve a su posición por elasticidad. La herida interna es mayor que la longitud del arma. NO se aprecia en tórax por su resistencia.</div>
+            </div>
+            
+            <div class="question">
+                <h3>3. ¿Qué elemento permite determinar la dirección de la mano que empuñó el arma en lesiones cortantes?</h3>
+                <div class="options">
+                    <div class="option">a) El halo equimótico</div>
+                    <div class="option">b) La cola de ratón de Lacassagne</div>
+                    <div class="option">c) Las Leyes de Filhos-Langer</div>
+                    <div class="option">d) El enjugamiento</div>
+                </div>
+                <button class="show-answer-btn" onclick="toggleAnswer(this)">Ver Respuesta</button>
+                <div class="answer">✅ Respuesta correcta: b) La cola de ratón de Lacassagne (coleta de salida). Permite inferir la dirección de la mano, posición víctima-victimario y mano empleada para la agresión.</div>
+            </div>
+            
+            <div class="question">
+                <h3>4. Las lesiones contuso-cortantes se caracterizan por:</h3>
+                <div class="options">
+                    <div class="option">a) Bordes netos sin equimosis</div>
+                    <div class="option">b) Mayor profundidad que superficie</div>
+                    <div class="option">c) Equimosis perilesional y labios contusos</div>
+                    <div class="option">d) Trayecto rectilíneo puntiforme</div>
+                </div>
+                <button class="show-answer-btn" onclick="toggleAnswer(this)">Ver Respuesta</button>
+                <div class="answer">✅ Respuesta correcta: c) Equimosis perilesional y labios contusos. Es el típico "hachazo" donde prevalece el elemento contusivo sobre el corte, con aspecto irregular.</div>
+            </div>
+            
+            <div class="question">
+                <h3>5. ¿Qué son las Leyes de Filhos-Langer?</h3>
+                <div class="options">
+                    <div class="option">a) Normas para determinar el tiempo de muerte</div>
+                    <div class="option">b) Líneas de elasticidad de la piel que afectan la retracción de heridas</div>
+                    <div class="option">c) Clasificación de armas blancas</div>
+                    <div class="option">d) Método para medir profundidad de heridas</div>
+                </div>
+                <button class="show-answer-btn" onclick="toggleAnswer(this)">Ver Respuesta</button>
+                <div class="answer">✅ Respuesta correcta: b) Líneas de elasticidad de la piel que afectan la retracción de heridas. Si se cortan transversalmente, los bordes se separan; si se cortan paralelas, se mantienen unidos.</div>
+            </div>
+            
+            <div class="question">
+                <h3>6. La "cola de golondrina" se observa en:</h3>
+                <div class="options">
+                    <div class="option">a) Lesiones cortantes simples</div>
+                    <div class="option">b) Lesiones punzo-cortantes con rotación de muñeca</div>
+                    <div class="option">c) Lesiones punzadas puras</div>
+                    <div class="option">d) Lesiones contuso-cortantes</div>
+                </div>
+                <button class="show-answer-btn" onclick="toggleAnswer(this)">Ver Respuesta</button>
+                <div class="answer">✅ Respuesta correcta: b) Lesiones punzo-cortantes con rotación de muñeca. Es un pequeño corte sobre un labio de la herida, angulado con el corte principal, producido por rotación pronunciada de la muñeca.</div>
+            </div>
+            
+            <div class="question">
+                <h3>7. En las lesiones punzadas, el mecanismo de acción es:</h3>
+                <div class="options">
+                    <div class="option">a) Sección por filo</div>
+                    <div class="option">b) Contusión y corte</div>
+                    <div class="option">c) Divulsión tisular</div>
+                    <div class="option">d) Desgarro irregular</div>
+                </div>
+                <button class="show-answer-btn" onclick="toggleAnswer(this)">Ver Respuesta</button>
+                <div class="answer">✅ Respuesta correcta: c) Divulsión tisular. Las lesiones punzadas son más profundas que superficiales, con elemento puntiforme que separa los tejidos.</div>
+            </div>
+            
+            <div class="question">
+                <h3>8. ¿Cuál NO es una determinación pericial en heridas de arma blanca?</h3>
+                <div class="options">
+                    <div class="option">a) Tipo probable de arma empleada</div>
+                    <div class="option">b) Tiempo de sobrevida</div>
+                    <div class="option">c) Grupo sanguíneo del agresor</div>
+                    <div class="option">d) Orden de las heridas</div>
+                </div>
+                <button class="show-answer-btn" onclick="toggleAnswer(this)">Ver Respuesta</button>
+                <div class="answer">✅ Respuesta correcta: c) Grupo sanguíneo del agresor. Las determinaciones periciales incluyen: tipo de arma, longitud/ancho de hoja, tiempo de sobrevida, tipo de lesión, orden de heridas y etiología.</div>
+            </div>
+            
+            <div class="question">
+                <h3>9. PREGUNTA DE DESARROLLO: Explique las diferencias entre una lesión cortante, contuso-cortante y punzo-cortante, incluyendo el mecanismo de producción y elementos productores típicos.</h3>
+                <button class="show-answer-btn" onclick="toggleAnswer(this)">Ver Respuesta</button>
+                <div class="answer">
+                    ✅ Respuesta modelo:<br><br>
+                    <strong>Lesión Cortante:</strong> Típico "tajo". Acción del filo. Mayor longitud que profundidad. Bordes regulares y netos. Producida por cuchillo, bisturí, hoja de afeitar. Presenta coleta de entrada y salida (cola de ratón de Lacassagne).<br><br>
+                    <strong>Lesión Contuso-Cortante:</strong> Típico "hachazo". Prevalece elemento contusivo sobre corte. Aspecto irregular con equimosis perilesional y labios contusos. Producida por hacha, machete, cuchillo pesado. Puede seccionar miembros.<br><br>
+                    <strong>Lesión Punzo-Cortante:</strong> Típica "puñalada". Combinación de sección y punción simultáneas. Tiene componente cortante (uno o dos filos) y punzante (longitud y penetración). Presenta coleta de entrada/salida y puede mostrar "cola de golondrina" si hay rotación de muñeca.
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>10. CASO CLÍNICO: Se encuentra un cadáver con una herida en abdomen de 3 cm de longitud en superficie, pero en la autopsia se observa que la lesión interna mide 15 cm de profundidad, siendo que el arma encontrada mide 12 cm. ¿Qué signo explica este hallazgo y por qué ocurre?</h3>
+                <button class="show-answer-btn" onclick="toggleAnswer(this)">Ver Respuesta</button>
+                <div class="answer">
+                    ✅ Respuesta modelo:<br><br>
+                    Este hallazgo se explica por el <strong>Signo del Acordeón de Lacassagne</strong>. Ocurre cuando el puñal es introducido con fuerza en la cavidad abdominal, produciendo una depresión pasiva de los tejidos blandos en el sentido de la fuerza aplicada. Luego, por la elasticidad propia de los músculos del abdomen y del contenido de esta cavidad, la pared abdominal vuelve a su posición inicial. Por esto, la longitud de la herida interna (15 cm) es mayor que la longitud de la hoja del arma (12 cm). Este signo NO se aprecia en tórax debido a la resistencia de la caja torácica.
+                </div>
+            </div>
+        </div>
+        
+        <!-- EXPLICACIÓN SIMPLE -->
+        <div id="explicacion" class="content-section">
+            <div class="simple-explanation">
+                <h2><span class="emoji">💡</span>Explicación Simple - Como si fueras nueva en el tema</h2>
+                
+                <h3><span class="emoji">🔪</span>¿Qué son las lesiones por arma blanca?</h3>
+                <p>
+                    Imagina que tienes diferentes tipos de cuchillos en tu cocina: algunos cortan, otros tienen punta, algunos son pesados. Bueno, las <span class="highlight">armas blancas</span> son cualquier objeto que tenga un filo (que corte) o una punta (que perfore). No necesariamente son "armas" como tal, pueden ser cuchillos normales, navajas, hasta un vidrio roto.
+                </p>
+                <p>
+                    Se llaman "blancas" porque tradicionalmente el metal de las hojas brillaba (era blanco/plateado), no porque sean de color blanco.
+                </p>
+                
+                <h3><span class="emoji">📝</span>Los 4 tipos principales (¡Lo más importante!)</h3>
+                
+                <h4>1️⃣ Lesiones CORTANTES (el "tajo")</h4>
+                <p>
+                    <strong>Piensa en:</strong> Cuando te cortas con un papel o te rasurar con una navaja.<br>
+                    <strong>Características:</strong> El corte es más <span class="highlight">largo que profundo</span>. Es como una línea en la piel. Los bordes son limpios y parejos.<br>
+                    <strong>¿Con qué?:</strong> Cuchillo de cocina, bisturí, hoja de afeitar, navaja.<br>
+                    <strong>Detalle curioso:</strong> Tiene una "colita" al final (cola de ratón) que te dice hacia dónde iba la mano del que cortó. ¡Como una flecha que indica dirección!
+                </p>
+                
+                <h4>2️⃣ Lesiones CONTUSO-CORTANTES (el "hachazo")</h4>
+                <p>
+                    <strong>Piensa en:</strong> Cuando cortas leña con un hacha. No solo corta, también golpea fuerte.<br>
+                    <strong>Características:</strong> Además de cortar, <span class="highlight">machuca</span> alrededor. Ves moretones (equimosis) cerca de la herida. Los bordes no son tan limpios.<br>
+                    <strong>¿Con qué?:</strong> Hacha, machete, cuchillo grande y pesado.<br>
+                    <strong>Detalle curioso:</strong> Puede cortar un brazo o pierna completa por la fuerza del golpe.
+                </p>
+                
+                <h4>3️⃣ Lesiones PUNZO-CORTANTES (la "puñalada")</h4>
+                <p>
+                    <strong>Piensa en:</strong> Cuando clavas un cuchillo en algo. Entra por la punta Y corta con el filo.<br>
+                    <strong>Características:</strong> Hace las dos cosas: <span class="highlight">perfora (punta) y corta (filo)</span>. Es profunda. También tiene "colitas" que indican dirección.<br>
+                    <strong>¿Con qué?:</strong> Cuchillo normal, puñal, cualquier cuchillo con punta.<br>
+                    <strong>Detalle curioso:</strong> Si la persona que apuñala gira la muñeca, se forma una "cola de golondrina" (un cortecito extra en ángulo).
+                </p>
+                
+                <h4>4️⃣ Lesiones PUNZADAS (el "pinchazo profundo")</h4>
+                <p>
+                    <strong>Piensa en:</strong> Cuando te pinchas con una aguja, pero más grave.<br>
+                    <strong>Características:</strong> La herida es <span class="highlight">más profunda que ancha</span>. Por fuera se ve pequeña, pero por dentro es profunda. Tiene un agujerito con un círculo morado alrededor.<br>
+                    <strong>¿Con qué?:</strong> Aguja grande, picahielo, destornillador, estilete.<br>
+                    <strong>Detalle curioso:</strong> Puede confundirse con un balazo porque también tiene un círculo morado alrededor.
+                </p>
+                
+                <h3><span class="emoji">🎯</span>Conceptos clave que DEBES recordar</h3>
+                
+                <h4>🐭 Cola de ratón de Lacassagne</h4>
+                <p>
+                    Es como la "firma" de la dirección del corte. Imagina que pasas un cuchillo por mantequilla: al final, la mantequilla se estira un poquito más. Esa "colita" te dice hacia dónde iba la mano. ¡Súper útil para investigaciones!
+                </p>
+                
+                <h4>📏 Leyes de Filhos-Langer</h4>
+                <p>
+                    Tu piel tiene líneas invisibles de elasticidad (como las líneas de un globo). Si cortas <span class="highlight">perpendicular</span> a esas líneas, la herida se abre mucho (los bordes se separan). Si cortas <span class="highlight">paralelo</span> a las líneas, la herida casi no se abre. Por eso algunas heridas se ven más grandes que otras aunque el corte sea igual.
+                </p>
+                
+                <h4>🪗 Signo del Acordeón de Lacassagne</h4>
+                <p>
+                    Imagina que aprietas un acordeón (se comprime) y luego lo sueltas (vuelve a su forma). Lo mismo pasa en el abdomen (la panza): cuando clavas un cuchillo con fuerza, la panza se hunde, el cuchillo entra más profundo, y luego la panza vuelve a su lugar. Resultado: <span class="highlight">la herida interna es más grande que el cuchillo</span>. ¡Magia de la elasticidad! Esto NO pasa en el pecho porque las costillas no dejan que se comprima.
+                </p>
+                
+                <h4>🦢 Cola de golondrina</h4>
+                <p>
+                    Cuando alguien apuñala y gira la muñeca (como girando una llave), se hace un cortecito extra en ángulo. Se llama así porque parece la cola de una golondrina (el pájaro) que tiene forma de V.
+                </p>
+                
+                <h3><span class="emoji">🔍</span>¿Qué hace el médico forense?</h3>
+                <p>
+                    El médico forense es como un detective que examina las heridas para descubrir:
+                </p>
+                <ul>
+                    <li>🔪 <strong>¿Qué tipo de arma fue?</strong> (cuchillo, hacha, destornillador...)</li>
+                    <li>📏 <strong>¿Qué tamaño tenía?</strong> (largo y ancho de la hoja)</li>
+                    <li>⏰ <strong>¿Cuánto tiempo sobrevivió la persona?</strong></li>
+                    <li>🎯 <strong>¿En qué orden pasaron las heridas?</strong> (la primera, la segunda...)</li>
+                    <li>❓ <strong>¿Fue accidente, suicidio u homicidio?</strong></li>
+                    <li>⚰️ <strong>¿La herida se hizo antes o después de morir?</strong></li>
+                </ul>
+                
+                <h3><span class="emoji">💭</span>Tips para recordar fácilmente</h3>
+                <p>
+                    <strong>CORTANTE:</strong> "Tajo" = Largo y superficial = Navaja de afeitar<br>
+                    <strong>CONTUSO-CORTANTE:</strong> "Hachazo" = Corta Y golpea = Hacha<br>
+                    <strong>PUNZO-CORTANTE:</strong> "Puñalada" = Punta Y filo = Cuchillo normal<br>
+                    <strong>PUNZADA:</strong> "Pinchazo" = Solo punta, profundo = Aguja grande
+                </p>
+                
+                <h3><span class="emoji">⚠️</span>Dato importante</h3>
+                <p>
+                    Las heridas mortales NO siempre son las primeras. Alguien puede recibir varias heridas y la que causa la muerte puede ser la última. Por eso el forense debe determinar el orden de las heridas.
+                </p>
+            </div>
+        </div>
+        
+        <!-- RESUMEN -->
+        <div id="resumen" class="content-section">
+            <div class="summary-box">
+                <h2>📋 Resumen Ejecutivo</h2>
+                <p><strong>Lesiones por Arma Blanca:</strong> Lesiones producidas por objetos con filo (cortan) o punta (perforan). Pueden ser armas convencionales (espada, daga) o no convencionales (cuchillos, vidrios rotos).</p>
+            </div>
+            
+            <h2 style="color: #667eea; margin: 25px 0 15px 0;">🎯 Clasificación Principal</h2>
+            <div class="key-points">
+                <div class="key-point">
+                    <h4>1. CORTANTES</h4>
+                    <p><strong>Nombre popular:</strong> "Tajo"</p>
+                    <p><strong>Mecanismo:</strong> Acción del filo</p>
+                    <p><strong>Característica:</strong> Más largo que profundo</p>
+                    <p><strong>Bordes:</strong> Regulares y netos</p>
+                    <p><strong>Arma:</strong> Cuchillo, bisturí, navaja</p>
+                    <p><strong>Signo:</strong> Cola de ratón de Lacassagne</p>
+                </div>
+                
+                <div class="key-point">
+                    <h4>2. CONTUSO-CORTANTES</h4>
+                    <p><strong>Nombre popular:</strong> "Hachazo"</p>
+                    <p><strong>Mecanismo:</strong> Contusión + corte</p>
+                    <p><strong>Característica:</strong> Aspecto irregular</p>
+                    <p><strong>Bordes:</strong> Contusos con equimosis</p>
+                    <p><strong>Arma:</strong> Hacha, machete</p>
+                    <p><strong>Efecto:</strong> Puede seccionar miembros</p>
+                </div>
+                
+                <div class="key-point">
+                    <h4>3. PUNZO-CORTANTES</h4>
+                    <p><strong>Nombre popular:</strong> "Puñalada"</p>
+                    <p><strong>Mecanismo:</strong> Punción + sección</p>
+                    <p><strong>Característica:</strong> Profunda con filo</p>
+                    <p><strong>Bordes:</strong> Uno o dos filos</p>
+                    <p><strong>Arma:</strong> Cuchillo con punta, puñal</p>
+                    <p><strong>Signo:</strong> Cola de golondrina (si hay rotación)</p>
+                </div>
+                
+                <div class="key-point">
+                    <h4>4. PUNZADAS</h4>
+                    <p><strong>Nombre popular:</strong> "Pinchazo"</p>
+                    <p><strong>Mecanismo:</strong> Divulsión tisular</p>
+                    <p><strong>Característica:</strong> Más profundo que superficial</p>
+                    <p><strong>Bordes:</strong> Puntiforme con halo equimótico</p>
+                    <p><strong>Arma:</strong> Aguja, estilete, destornillador</p>
+                    <p><strong>Trayecto:</strong> Rectilíneo</p>
+                </div>
+            </div>
+            
+            <h2 style="color: #667eea; margin: 25px 0 15px 0;">🔬 Signos Médico-Legales Importantes</h2>
+            <div class="key-points">
+                <div class="key-point">
+                    <h4>Cola de Ratón de Lacassagne</h4>
+                    <p>Coleta de salida en lesiones cortantes que indica la dirección de la mano que empuñó el arma.</p>
+                </div>
+                
+                <div class="key-point">
+                    <h4>Leyes de Filhos-Langer</h4>
+                    <p>Líneas de elasticidad cutánea. Corte transversal = bordes separados. Corte paralelo = bordes unidos.</p>
+                </div>
+                
+                <div class="key-point">
+                    <h4>Signo del Acordeón</h4>
+                    <p>En abdomen: herida interna mayor que longitud del arma por elasticidad. NO ocurre en tórax.</p>
+                </div>
+                
+                <div class="key-point">
+                    <h4>Cola de Golondrina</h4>
+                    <p>Corte angulado adicional en lesiones punzo-cortantes por rotación de muñeca.</p>
+                </div>
+            </div>
+            
+            <h2 style="color: #667eea; margin: 25px 0 15px 0;">⚖️ Determinaciones Periciales</h2>
+            <div style="background: #f5f5f5; padding: 20px; border-radius: 10px; margin-top: 15px;">
+                <ul style="line-height: 2;">
+                    <li>✓ Tipo probable de arma empleada</li>
+                    <li>✓ Clase y número de armas</li>
+                    <li>✓ Longitud y ancho de la hoja</li>
+                    <li>✓ Tiempo de sobrevida</li>
+                    <li>✓ Tipo de lesión producida (orificio, trayecto)</li>
+                    <li>✓ Forma, tipo, profundidad y número de heridas</li>
+                    <li>✓ Fuerza utilizada</li>
+                    <li>✓ Orden de las heridas</li>
+                    <li>✓ Etiología: accidental, suicida u homicida</li>
+                    <li>✓ Origen: pre o post mortem</li>
+                </ul>
+            </div>
+            
+            <h2 style="color: #667eea; margin: 25px 0 15px 0;">💡 Puntos Clave para Recordar</h2>
+            <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 20px; border-radius: 10px; margin-top: 15px;">
+                <ul style="line-height: 2;">
+                    <li>🔪 <strong>4 tipos principales:</strong> Cortante, Contuso-cortante, Punzo-cortante, Punzada</li>
+                    <li>📏 <strong>Regla básica:</strong> Cortante = largo > profundo | Punzada = profundo > largo</li>
+                    <li>🎯 <strong>Coletas:</strong> Indican dirección y posición víctima-victimario</li>
+                    <li>🪗 <strong>Acordeón:</strong> Solo en abdomen, no en tórax</li>
+                    <li>🔍 <strong>Bordes:</strong> Netos = cortante | Contusos = contuso-cortante</li>
+                    <li>⚠️ <strong>Importante:</strong> Heridas mortales NO siempre son las primeras</li>
+                    <li>🧪 <strong>Pericia:</strong> Determina arma, orden, etiología y tiempo</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showTab(tabName) {
+            // Ocultar todas las secciones
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            // Desactivar todos los botones
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(button => button.classList.remove('active'));
+            
+            // Mostrar la sección seleccionada
+            document.getElementById(tabName).classList.add('active');
+            
+            // Activar el botón correspondiente
+            event.target.classList.add('active');
+        }
+        
+        function toggleAnswer(button) {
+            const answer = button.nextElementSibling;
+            if (answer.style.display === 'none' || answer.style.display === '') {
+                answer.style.display = 'block';
+                button.textContent = 'Ocultar Respuesta';
+            } else {
+                answer.style.display = 'none';
+                button.textContent = 'Ver Respuesta';
+            }
+        }
+    </script>
+</body>
+</html>
